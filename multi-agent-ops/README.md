@@ -299,23 +299,3 @@ redis==5.0.1            # Message bus
 fastapi==0.104.1        # Backend API
 scikit-learn==1.3.2     # ML algorithms
 ```
-
-## 🚧 Roadmap
-
-- [ ] Add more specialist agents (Database, Network, Security)
-- [ ] Implement LangGraph for complex workflows
-- [ ] Add PostgreSQL for persistent storage
-- [ ] Prometheus integration for real metrics
-- [ ] Kubernetes deployment manifests
-- [ ] Multi-LLM support (Claude, Llama)
-
-## 📄 License
-
-MIT License - Free for educational and commercial use
-
----
-
-**Version**: 3.0.0 (CrewAI + Redis)  
-**Status**: Production-Ready  
-**Framework**: CrewAI + LangChain + Redis  
-**Last Updated**: 2026-02-04
