@@ -7,6 +7,8 @@ from sklearn.ensemble import IsolationForest
 from collections import deque
 from app.core.message_bus import message_bus
 
+from app.tools.monitoring import MonitoringTools
+
 class MonitoringCrewAgent:
     """CrewAI-based Monitoring Agent with ML capabilities"""
     
@@ -19,8 +21,11 @@ class MonitoringCrewAgent:
         )
         self.is_trained = False
         
+        # Initialize comprehensive toolset
+        monitoring_tools = MonitoringTools()
+        
         # Define tools for the agent
-        self.tools = [
+        self.tools = monitoring_tools.get_all_tools() + [
             Tool(
                 name="analyze_metrics",
                 func=self._analyze_metrics,

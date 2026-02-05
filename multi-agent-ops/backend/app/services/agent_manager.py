@@ -20,107 +20,54 @@ class AgentManager:
 
     async def run_cycle(self):
         """Runs one coordination cycle and updates state"""
-        # Execute Coordinator (which runs other agents)
-        result = await self.coordinator.execute()
+        # Legacy support or remove if switching entirely to CrewAI
+        if hasattr(self, 'coordinator'):
+             return await self.coordinator.execute()
+        return {}
         
-        # Access agents via the dictionary in coordinator
-        agents = self.coordinator.agents
-        mon_agent = agents["monitoring"]
+    def update_from_crew_result(self, result: Dict[str, Any]):
+        """Update state based on CrewAI orchestration result"""
+        timestamp = datetime.now().isoformat()
         
-        # Update metrics
-        # We can either get them from the coordinator result or re-generate/fetch state
-        mon_metrics = await mon_agent.generate_metrics()
-        
-        # Gather latest states from specific agents for dashboard history
-        # Note: In a real system, we'd probably have the coordinator return this in the result
-        # but for now we pull directly from the agents who maintain state.
-        
-        # Database Metrics
-        db_res = await agents["database"].execute() 
-        # Note: Calling execute() again might be redundant if Coordinator just ran it. 
-        # Ideally Coordinator returns full state or we just read properties.
-        # For simulation simplified: re-running lightweight checks is fine, or better:
-        # access the agent's internal state if we exposed it. 
-        # Let's assume execute returns the current snapshot and is idempotent-ish for this cycle.
-        
-        # UX Metrics
-        ux_res = await agents["ux"].execute()
-        
-        # Compile comprehensive metrics
-        full_metrics = {
-            "timestamp": datetime.now().isoformat(), # ISO format for frontend parsing
-            "name": datetime.now().strftime("%H:%M:%S"),
-            **mon_metrics,
-            "db_qps": db_res["result"].get("stats", {}).get("qps", 0) if "stats" in db_res.get("result", {}) else 0,
-            "db_latency": db_res["result"].get("stats", {}).get("avg_latency", 0) if "stats" in db_res.get("result", {}) else 0,
-            "ux_lcp": ux_res["result"].get("metrics", {}).get("lcp", 0) if "metrics" in ux_res.get("result", {}) else 0,
-            "active_users": ux_res["result"].get("metrics", {}).get("active_users", 0) if "metrics" in ux_res.get("result", {}) else 0,
-        }
-        
-        self.metrics_history.append(full_metrics)
-        if len(self.metrics_history) > 50:
-            self.metrics_history.pop(0)
-
-        # Update activity log
+        # 1. Update activity log
         self.agent_activities.append({
-            "agent": result["agent"],
-            "action": result["status"],
-            "timestamp": result["timestamp"],
+            "agent": "Orchestrator",
+            "action": result.get("status", "UNKNOWN"),
+            "timestamp": timestamp,
             "details": str(result.get("result", ""))[:100]
         })
         if len(self.agent_activities) > 30:
             self.agent_activities.pop(0)
 
-        # Track security events
-        sec_res = await agents["security"].execute()
-        if sec_res["status"] == "THREAT_DETECTED":
-            events = sec_res["result"].get("events", [])
-            for event in events:
-                if isinstance(event, dict) and "type" in event:
-                    self.security_events.append({
-                        **event,
-                        "timestamp": datetime.now().isoformat()
-                    })
-            if len(self.security_events) > 20:
-                self.security_events = self.security_events[-20:]
-
-        # Track deployment status
-        dep_agent = agents["deployment"]
-        self.deployment_status = {
-            "version": dep_agent.current_version,
-            "state": dep_agent.deployment_state,
-            "progress": dep_agent.progress,
-            "last_updated": datetime.now().isoformat()
-        }
-
-        # Track predictions
-        pred_res = await agents["predictive"].execute({"current_load": mon_metrics.get("cpu_usage", 0)})
-        if pred_res["status"] == "FORECAST_READY":
-            self.predictions.append({
-                "timestamp": datetime.now().isoformat(),
-                **pred_res["result"]
+        # 2. Update metrics history (try to parse from result or use raw)
+        # Assuming result contains "monitoring_result" with metrics
+        # For now, we'll just log generic activity, as parsing the string output of LLM is hard without structure
+        
+        # 3. Track incidents
+        if result.get("status") == "ANOMALY_HANDLED":
+            # Try to extract incident details
+            self.security_events.append({
+                "type": "Anomaly",
+                "details": str(result.get("incident_result", "")),
+                "timestamp": timestamp
             })
-            if len(self.predictions) > 10:
-                self.predictions.pop(0)
-
-        # Add active incidents
-        current_active = self.coordinator.active_incidents
-        for inc in current_active:
-             # Add if not exists
-             if not any(i['id'] == inc['id'] for i in self.incidents):
-                 self.incidents.append(inc)
-            
-        return result
 
     def get_system_state(self):
-        # Dynamic agent list
-        agents_list = []
-        for agent in self.coordinator.get_all_agents():
-            agents_list.append({
-                "name": agent.name,
-                "role": agent.role,
-                "status": "Active" # In a real app, check healh
-            })
+        # Full list of agents
+        agents_list = [
+            {"name": "MonitoringAgent", "role": "System Monitor", "status": "Active", "type": "Monitoring"},
+            {"name": "IncidentAgent", "role": "Incident Responder", "status": "Active", "type": "Incident"},
+            {"name": "SecurityAgent", "role": "Security Guardian", "status": "Active", "type": "Security"},
+            {"name": "PerformanceAgent", "role": "Performance Engineer", "status": "Active", "type": "Performance"},
+            {"name": "CostAgent", "role": "FinOps Specialist", "status": "Active", "type": "Cost"},
+            {"name": "LogAgent", "role": "Log Analyst", "status": "Active", "type": "Logging"},
+            {"name": "DeploymentAgent", "role": "Release Manager", "status": "Active", "type": "Deployment"},
+            {"name": "DatabaseAgent", "role": "DBA", "status": "Active", "type": "Database"},
+            {"name": "CapacityAgent", "role": "Capacity Planner", "status": "Active", "type": "Capacity"},
+            {"name": "CommunicationAgent", "role": "Comms Manager", "status": "Active", "type": "Communication"},
+            {"name": "LearningAgent", "role": "Continuous Improvement", "status": "Active", "type": "Learning"},
+            {"name": "NetworkAgent", "role": "Network Engineer", "status": "Active", "type": "Network"},
+        ]
 
         latest_metrics = self.metrics_history[-1] if self.metrics_history else {}
 
@@ -134,7 +81,7 @@ class AgentManager:
             "security_events": self.security_events,
             "deployment": self.deployment_status,
             "predictions": self.predictions[-1] if self.predictions else None,
-            "learning_kb_size": len(self.coordinator.agents["learning"].knowledge_base)
+            "learning_kb_size": 0 # Placeholder
         }
 
     async def resolve_incident(self, incident_id: str):

@@ -15,15 +15,17 @@ export default function AgentsPage() {
         switch (name) {
             case 'MonitoringAgent': return <Activity className="w-8 h-8 text-sky-400" />;
             case 'IncidentAgent': return <Shield className="w-8 h-8 text-rose-400" />;
-            case 'LogAnalysisAgent': return <Terminal className="w-8 h-8 text-emerald-400" />;
+            case 'LogAgent': return <Terminal className="w-8 h-8 text-emerald-400" />;
             case 'CoordinatorAgent': return <Cpu className="w-8 h-8 text-indigo-400" />;
             case 'LearningAgent': return <BrainCircuit className="w-8 h-8 text-amber-400" />;
             case 'SecurityAgent': return <Lock className="w-8 h-8 text-red-500" />;
             case 'DatabaseAgent': return <Database className="w-8 h-8 text-blue-400" />;
             case 'NetworkAgent': return <Globe className="w-8 h-8 text-purple-400" />;
             case 'DeploymentAgent': return <RefreshCw className="w-8 h-8 text-orange-400" />;
-            case 'UserExperienceAgent': return <Eye className="w-8 h-8 text-teal-400" />;
-            case 'PredictiveAgent': return <LineChart className="w-8 h-8 text-pink-400" />;
+            case 'PerformanceAgent': return <Zap className="w-8 h-8 text-yellow-400" />;
+            case 'CostAgent': return <Smartphone className="w-8 h-8 text-green-400" />; // Utilizing Smartphone as placeholder or similar
+            case 'CapacityAgent': return <LineChart className="w-8 h-8 text-pink-400" />;
+            case 'CommunicationAgent': return <RefreshCw className="w-8 h-8 text-teal-400" />;
             default: return <Server className="w-8 h-8 text-slate-400" />;
         }
     };
@@ -32,14 +34,16 @@ export default function AgentsPage() {
         if (name.includes('Monitor')) return 'Deep telemetry observation across CPU, Memory, and I/O headers.';
         if (name.includes('Incident')) return 'Automated triage and severity scoring engine for system alerts.';
         if (name.includes('Log')) return 'Natural Language Processing (NLP) pattern matching on log streams.';
-        if (name.includes('Coordinator')) return 'Central orchestration brain managing the 11-agent mesh.';
+        if (name.includes('Coordinator')) return 'Central orchestration brain managing the agent mesh.';
         if (name.includes('Learning')) return 'RAG-based knowledge retention of past incident resolutions.';
         if (name.includes('Security')) return 'Intrusion detection system (IDS) and automated IP blocking.';
         if (name.includes('Database')) return 'Query performance analyzer and connection pool optimizer.';
         if (name.includes('Network')) return 'Multi-region latency tracking and packet loss detection.';
         if (name.includes('Deployment')) return 'Blue/Green deployment orchestrator with auto-rollback.';
-        if (name.includes('UserExperience')) return 'Real User Monitoring (RUM) for Core Web Vitals (LCP/CLS).';
-        if (name.includes('Predictive')) return 'Linear regression modeling for system load forecasting.';
+        if (name.includes('Performance')) return 'Code profiling and latency bottleneck analysis.';
+        if (name.includes('Cost')) return 'Cloud resource auditing and FinOps optimization recommendations.';
+        if (name.includes('Capacity')) return 'Resource forecasting and scaling plan generation.';
+        if (name.includes('Communication')) return 'Stakeholder notification and status page updates.';
         return 'Specialized operational task execution.';
     }
 

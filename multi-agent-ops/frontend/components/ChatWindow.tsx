@@ -19,15 +19,40 @@ export default function ChatWindow() {
         setInput("");
 
         try {
-            const res = await fetch('http://localhost:8000/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sender: "User", content: text })
-            });
-            const data = await res.json();
-            setMessages(prev => [...prev, { ...data, timestamp: new Date().toLocaleTimeString() }]);
+            // Check for Slash Commands
+            if (text.startsWith("/audit")) {
+                setMessages(prev => [...prev, { sender: "System", content: "🔍 Initiating Security Audit Workflow...", timestamp: new Date().toLocaleTimeString() }]);
+
+                const res = await fetch('http://localhost:8000/api/workflows/security/audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ scope: "FULL_SYSTEM" })
+                });
+
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    setMessages(prev => [...prev, {
+                        sender: "SecurityAgent",
+                        content: `✅ Audit Complete. Report: ${data.data.report || 'No issues found.'}`,
+                        timestamp: new Date().toLocaleTimeString()
+                    }]);
+                } else {
+                    throw new Error("Audit failed");
+                }
+            } else {
+                // Normal Chat
+                const res = await fetch('http://localhost:8000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sender: "User", content: text })
+                });
+                const data = await res.json();
+                setMessages(prev => [...prev, { ...data, timestamp: new Date().toLocaleTimeString() }]);
+            }
         } catch (err) {
-            setMessages(prev => [...prev, { sender: "Error", content: "Network Error", timestamp: new Date().toLocaleTimeString() }]);
+            console.error(err);
+            setMessages(prev => [...prev, { sender: "Error", content: "Command Execution Failed", timestamp: new Date().toLocaleTimeString() }]);
         }
     };
 

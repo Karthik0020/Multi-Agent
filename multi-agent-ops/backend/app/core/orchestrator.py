@@ -1,6 +1,16 @@
 from crewai import Crew, Process
 from app.agents.crew_monitoring_agent import MonitoringCrewAgent
 from app.agents.crew_incident_agent import IncidentCrewAgent
+from app.agents.crew_security_agent import SecurityCrewAgent
+from app.agents.crew_performance_agent import PerformanceCrewAgent
+from app.agents.crew_cost_agent import CostCrewAgent
+from app.agents.crew_log_agent import LogCrewAgent
+from app.agents.crew_deployment_agent import DeploymentCrewAgent
+from app.agents.crew_database_agent import DatabaseCrewAgent
+from app.agents.crew_capacity_agent import CapacityCrewAgent
+from app.agents.crew_communication_agent import CommunicationCrewAgent
+from app.agents.crew_learning_agent import LearningCrewAgent
+from app.agents.crew_network_agent import NetworkCrewAgent
 from app.core.message_bus import message_bus
 from typing import Dict, Any
 import asyncio
@@ -12,11 +22,21 @@ class AgentOrchestrator:
     """Orchestrates multiple CrewAI agents with Redis communication"""
     
     def __init__(self):
-        # Initialize agents
+        # Initialize all agents
         self.monitoring_agent = MonitoringCrewAgent()
         self.incident_agent = IncidentCrewAgent()
+        self.security_agent = SecurityCrewAgent()
+        self.performance_agent = PerformanceCrewAgent()
+        self.cost_agent = CostCrewAgent()
+        self.log_agent = LogCrewAgent()
+        self.deployment_agent = DeploymentCrewAgent()
+        self.database_agent = DatabaseCrewAgent()
+        self.capacity_agent = CapacityCrewAgent()
+        self.communication_agent = CommunicationCrewAgent()
+        self.learning_agent = LearningCrewAgent()
+        self.network_agent = NetworkCrewAgent()
         
-        # Create crew
+        # Create core monitoring crew
         self.crew = Crew(
             agents=[
                 self.monitoring_agent.agent,
@@ -121,6 +141,31 @@ class AgentOrchestrator:
     async def save_agent_state(self, agent_name: str, state: Dict[str, Any]):
         """Save agent state to Redis"""
         await message_bus.set_state(f"agent:state:{agent_name}", state, ttl=3600)
+        
+    async def run_security_audit(self, target_scope: str = "FULL_SYSTEM"):
+        """Trigger an on-demand security audit"""
+        from crewai import Task
+        
+        audit_task = Task(
+             description=f"Perform a comprehensive security audit on scope: {target_scope}. Check for open ports, analyze recent logs for attack patterns, and review active firewall rules. Return a detailed security report.",
+             agent=self.security_agent.agent,
+             expected_output="Security Audit Report with risk assessment and list of vulnerabilities found."
+        )
+        
+        # Create a temporary crew for this specific single-agent task
+        audit_crew = Crew(
+            agents=[self.security_agent.agent],
+            tasks=[audit_task],
+            verbose=True
+        )
+        
+        result = audit_crew.kickoff()
+        
+        return {
+            "status": "COMPLETED",
+            "report": result,
+            "timestamp": "now"
+        }
     
     async def shutdown(self):
         """Gracefully shutdown orchestrator"""

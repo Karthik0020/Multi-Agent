@@ -11,6 +11,8 @@ export default function Sidebar() {
         { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
         { name: 'Incidents', href: '/incidents', icon: AlertCircle },
         { name: 'Agents', href: '/agents', icon: Users },
+        { name: 'Logs', href: '/logs', icon: MessageSquare },
+        { name: 'Analytics', href: '/analytics', icon: Activity },
     ];
 
     return (
@@ -28,8 +30,8 @@ export default function Sidebar() {
                             key={item.name}
                             href={item.href}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
-                                    ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20 shadow-lg shadow-sky-500/5'
-                                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                                ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20 shadow-lg shadow-sky-500/5'
+                                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
                                 }`}
                         >
                             <item.icon className="w-5 h-5" />

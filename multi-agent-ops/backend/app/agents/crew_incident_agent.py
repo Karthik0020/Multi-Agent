@@ -6,6 +6,8 @@ import uuid
 from datetime import datetime
 from app.core.message_bus import message_bus
 
+from app.tools.incident import IncidentTools
+
 class IncidentCrewAgent:
     """CrewAI-based Incident Response Agent"""
     
@@ -17,8 +19,11 @@ class IncidentCrewAgent:
             "Low": ["info", "notice"]
         }
         
+        # Initialize comprehensive toolset
+        incident_tools = IncidentTools()
+        
         # Define tools
-        self.tools = [
+        self.tools = incident_tools.get_all_tools() + [
             Tool(
                 name="create_incident",
                 func=self._create_incident,
